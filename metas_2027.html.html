@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Metas 2027 ✨</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Metas 2027">
+  <style>
+    :root {
+      --bg: #faf7f5;
+      --card: #ffffff;
+      --text: #3d3535;
+      --muted: #8a7f7f;
+      --border: #ede6e2;
+      --accent: #c98ca7;
+      --accent-soft: #f5e6ed;
+      --study: #7aa2b8;
+      --study-soft: #e6f0f5;
+      --family: #c98ca7;
+      --family-soft: #f5e6ed;
+      --personal: #86b092;
+      --personal-soft: #e8f2eb;
+      --done: #7eb58c;
+      --partial: #e9c983;
+      --empty: #f0ebe8;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(61, 53, 53, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { font-size: 0.9rem; color: var(--muted); }
+
+    .overall-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 12px;
+      background: var(--empty);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--study), var(--family), var(--personal));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-pct {
+      font-weight: 700;
+      font-size: 0.95rem;
+      min-width: 48px;
+      text-align: right;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn[data-tab="estudos"].active { border-color: var(--study); background: var(--study-soft); }
+    .tab-btn[data-tab="familia"].active { border-color: var(--family); background: var(--family-soft); }
+    .tab-btn[data-tab="pessoal"].active { border-color: var(--personal); background: var(--personal-soft); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--empty);
+      color: var(--text);
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .week-nav button {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .week-nav select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--card);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .day-btn {
+      padding: 10px 4px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .day-btn.checked {
+      background: var(--done);
+      color: #fff;
+      border-color: var(--done);
+    }
+
+    .heatmap-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap: 4px;
+    }
+
+    @media (min-width: 640px) {
+      .heatmap {
+        grid-template-columns: repeat(26, 1fr);
+      }
+    }
+
+    .hm-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      background: var(--empty);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.1s;
+    }
+
+    .hm-cell:hover { transform: scale(1.15); }
+    .hm-cell.current { border-color: var(--text); border-width: 2px; }
+    .hm-cell.partial { background: var(--partial); }
+    .hm-cell.done { background: var(--done); }
+
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .months-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+
+    .month-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .month-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .month-checks {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mini-check {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .mini-check.checked {
+      background: var(--done);
+      border-color: var(--done);
+      color: #fff;
+    }
+
+    .goal-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .goal-item:last-child { border-bottom: none; }
+
+    .goal-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--done);
+      cursor: pointer;
+    }
+
+    .goal-body { flex: 1; }
+    .goal-label { font-weight: 600; font-size: 0.95rem; }
+    .goal-note {
+      width: 100%;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .weight-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .weight-grid input {
+      width: 90px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary {
+      background: var(--personal);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slot-row input[type="text"] {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: var(--bg);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card h3 { font-size: 0.95rem; margin-bottom: 4px; }
+    .summary-card .big { font-size: 1.5rem; font-weight: 800; }
+    .summary-card .small { font-size: 0.8rem; color: var(--muted); }
+
+    .movie-add {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .movie-add input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    .movie-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--study-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin: 3px;
+    }
+
+    .movie-chip button {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .reset-link {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: none;
+      border: none;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>Metas 2027 ✨</h1>
+          <div class="subtitle">Acompanhamento salvo automaticamente neste dispositivo</div>
+        </div>
+        <button class="reset-link" onclick="resetAll()">Zerar dados</button>
+      </div>
+      <div class="overall-progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="overallBar"></div></div>
+        <div class="progress-pct" id="overallPct">0%</div>
+      </div>
+    </header>
+
+    <div class="summary-grid">
+      <div class="summary-card" onclick="switchTab('estudos')" style="border-left: 4px solid var(--study)">
+        <h3>📚 Estudos</h3>
+        <div class="big" id="sumEstudos">0%</div>
+        <div class="small" id="sumEstudosSub">Semana 1 ativa</div>
+      </div>
+      <div class="summary-card" onclick="switchTab('familia')" style="border-left: 4px solid var(--family)">
+        <h3>💗 Amigos & Família</h3>
+        <div class="big" id="sumFamilia">0%</div>
+        <div class="small">Presença & encontros</div>
+      </div>
+      <div class="summary-card" onclick="switchTab('pessoal')" style="border-left: 4px solid var(--personal)">
+        <h3>🌿 Pessoal</h3>
+        <div class="big" id="sumPessoal">0%</div>
+        <div class="small" id="sumPesoSub">Peso: 64 kg → 57 kg</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="estudos" onclick="switchTab('estudos')">Estudos</button>
+      <button class="tab-btn" data-tab="familia" onclick="switchTab('familia')">Amigos e Família</button>
+      <button class="tab-btn" data-tab="pessoal" onclick="switchTab('pessoal')">Pessoal</button>
+    </div>
+
+    <!-- ABA ESTUDOS -->
+    <div id="tab-estudos" class="section active">
+      <div class="card">
+        <div class="card-title">
+          <span>📅 Seletor de Semana (2027)</span>
+          <span class="badge" id="weekDateBadge">Semana 1</span>
+        </div>
+        <div class="week-nav">
+          <button onclick="changeWeek(-1)">← Anterior</button>
+          <select id="weekSelect" onchange="setWeek(parseInt(this.value))"></select>
+          <button onclick="changeWeek(1)">Próxima →</button>
+        </div>
+
+        <div class="card-title" style="font-size:0.95rem; margin-top:6px;">
+          <span>30 questões todos os dias</span>
+          <span class="badge" id="qBadge">0/7 dias</span>
+        </div>
+        <div class="days-grid" id="qDays"></div>
+        <div class="heatmap-label"><span>Mapa das 52 semanas (toque para ir à semana)</span><span id="qWeeksDone">0/52 semanas</span></div>
+        <div class="heatmap" id="qHeatmap"></div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;">
+
+        <div class="card-title" style="font-size:0.95rem;">
+          <span>Duolingo de italiano</span>
+          <span class="badge" id="duoBadge">0/7 dias</span>
+        </div>
+        <div class="days-grid" id="duoDays"></div>
+        <div class="heatmap-label"><span>Mapa das 52 semanas</span><span id="duoWeeksDone">0/52 semanas</span></div>
+        <div class="heatmap" id="duoHeatmap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📝 2 simulados de residência por mês</span>
+          <span class="badge" id="simBadge">0/24</span>
+        </div>
+        <div class="months-grid" id="simMonths"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🎬 Filmes em inglês</span>
+          <span class="badge" id="moviesBadge">0 assistidos</span>
+        </div>
+        <div class="movie-add">
+          <input type="text" id="movieInput" placeholder="Nome do filme em inglês...">
+          <button class="btn-primary" style="background:var(--study)" onclick="addMovie()">Adicionar</button>
+        </div>
+        <div id="moviesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="goal-item">
+          <input type="checkbox" id="chk-pibex" onchange="saveBool('pibex', this.checked)">
+          <div class="goal-body">
+            <div class="goal-label">Participar de um PIBEX</div>
+            <input type="text" class="goal-note" id="note-pibex" placeholder="Anotações (edital, tema, orientador...)" oninput="saveNote('pibex', this.value)">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA AMIGOS E FAMÍLIA -->
+    <div id="tab-familia" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>☕ Encontros mensais com as meninas da faculdade</span>
+          <span class="badge" id="encBadge">0/12</span>
+        </div>
+        <div class="months-grid" id="encMonths"></div>
+      </div>
+
+      <div class="card" id="familiaList"></div>
+    </div>
+
+    <!-- ABA PESSOAL -->
+    <div id="tab-pessoal" class="section">
+      <div class="card">
+        <div class="card-title">
+          <span>⚖️ Emagrecer 7 kg (64 kg → 57 kg)</span>
+          <span class="badge" id="weightBadge">64.0 kg</span>
+        </div>
+        <div class="weight-grid">
+          <input type="number" step="0.1" id="weightInput" placeholder="Ex: 63.2">
+          <button class="btn-primary" onclick="updateWeight()">Atualizar peso</button>
+        </div>
+        <div class="progress-bar" style="height:10px; margin-bottom:8px;">
+          <div class="progress-fill" id="weightBar" style="background:var(--personal)"></div>
+        </div>
+        <div class="subtitle" id="weightSub">Faltam 7.0 kg para a meta de 57 kg.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🏃‍♀️ Atividade física (mín. 3x/semana)</span>
+          <span class="badge" id="gymBadge">0/3 treinos</span>
+        </div>
+        <div class="week-nav" style="margin-bottom:10px;">
+          <button onclick="changeWeek(-1)">← Anterior</button>
+          <span style="font-size:0.88rem; font-weight:600;" id="gymWeekLabel">Semana 1</span>
+          <button onclick="changeWeek(1)">Próxima →</button>
+        </div>
+        <div class="days-grid" style="grid-template-columns: repeat(3, 1fr);" id="gymSlots"></div>
+        <div class="heatmap-label"><span>Mapa das 52 semanas</span><span id="gymWeeksDone">0/52 semanas</span></div>
+        <div class="heatmap" id="gymHeatmap"></div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;">
+
+        <div class="card-title" style="font-size:0.95rem;">
+          <span>🥤 Refri só no fim de semana / ocasiões especiais</span>
+          <span class="badge" id="sodaBadge">Não marcado</span>
+        </div>
+        <div class="goal-item" style="padding-top:0;">
+          <input type="checkbox" id="sodaCheck" onchange="toggleSodaWeek(this.checked)">
+          <div class="goal-body">
+            <div class="goal-label">Cumpri nesta semana!</div>
+          </div>
+        </div>
+        <div class="heatmap-label"><span>Mapa das 52 semanas</span><span id="sodaWeeksDone">0/52 semanas</span></div>
+        <div class="heatmap" id="sodaHeatmap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📚 Ler 5 livros</span>
+          <span class="badge" id="booksBadge">0/5</span>
+        </div>
+        <div class="slot-list" id="booksList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>✈️ Viajar pelo menos 2 vezes no ano</span>
+          <span class="badge" id="tripsBadge">0/2</span>
+        </div>
+        <div class="slot-list" id="tripsList"></div>
+      </div>
+
+      <div class="card" id="pessoalOtherList"></div>
+    </div>
+  </div>
+
+  <script>
+    const MONTHS = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+    const DAYS = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+
+    const FAMILIA_GOALS = [
+      { id: "reaproximar", label: "Me reaproximar de amigos importantes fora da rotina diária" },
+      { id: "pais_vo", label: "Ter momentos de qualidade com meus pais e minha vó" },
+      { id: "reunioes", label: "Participar das reuniões de família" },
+      { id: "dourados", label: "Ir para Dourados, estar presente e ser a melhor namorada que conseguir" },
+      { id: "alice", label: "Ser uma tia presente para a Alice" }
+    ];
+
+    const PESSOAL_OTHER = [
+      { id: "rotina_eq", label: "Manter uma rotina de alimentação e treinos equilibrados" },
+      { id: "deus", label: "Me aproximar de Deus / espiritualidade" },
+      { id: "financas", label: "Fazer algum curso / estudar sobre finanças" }
+    ];
+
+    const defaultState = {
+      currentWeek: 0,
+      q: Array.from({ length: 52 }, () => Array(7).fill(false)),
+      duo: Array.from({ length: 52 }, () => Array(7).fill(false)),
+      gym: Array.from({ length: 52 }, () => Array(3).fill(false)),
+      soda: Array(52).fill(false),
+      sim: Array.from({ length: 12 }, () => [false, false]),
+      enc: Array(12).fill(false),
+      movies: [],
+      bools: {},
+      notes: {},
+      weight: 64.0,
+      books: Array.from({ length: 5 }, () => ({ title: "", done: false })),
+      trips: Array.from({ length: 2 }, () => ({ title: "", done: false }))
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("metas2027_v2");
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function save() {
+      localStorage.setItem("metas2027_v2", JSON.stringify(state));
+      updateStats();
+    }
+
+    function getWeekLabel(idx) {
+      const start = new Date(2027, 0, 1 + idx * 7);
+      const end = new Date(2027, 0, 7 + idx * 7);
+      const fmt = d => `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+      return `Sem ${idx + 1} (${fmt(start)}–${fmt(end)})`;
+    }
+
+    function initSelectors() {
+      const sel = document.getElementById("weekSelect");
+      sel.innerHTML = "";
+      for (let i = 0; i < 52; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = getWeekLabel(i);
+        sel.appendChild(opt);
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
+    }
+
+    function setWeek(w) {
+      state.currentWeek = Math.max(0, Math.min(51, w));
+      save();
+      renderAll();
+    }
+
+    function changeWeek(delta) {
+      setWeek(state.currentWeek + delta);
+    }
+
+    function saveBool(id, val) {
+      state.bools[id] = val;
+      save();
+    }
+
+    function saveNote(id, val) {
+      state.notes[id] = val;
+      save();
+    }
+
+    function toggleDay(arrKey, dayIdx) {
+      state[arrKey][state.currentWeek][dayIdx] = !state[arrKey][state.currentWeek][dayIdx];
+      save();
+      renderAll();
+    }
+
+    function toggleGym(slotIdx) {
+      state.gym[state.currentWeek][slotIdx] = !state.gym[state.currentWeek][slotIdx];
+      save();
+      renderAll();
+    }
+
+    function toggleSodaWeek(val) {
+      state.soda[state.currentWeek] = val;
+      save();
+      renderAll();
+    }
+
+    function toggleSim(m, i) {
+      state.sim[m][i] = !state.sim[m][i];
+      save();
+      renderAll();
+    }
+
+    function toggleEnc(m) {
+      state.enc[m] = !state.enc[m];
+      save();
+      renderAll();
+    }
+
+    function addMovie() {
+      const inp = document.getElementById("movieInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      state.movies.push(val);
+      inp.value = "";
+      save();
+      renderMovies();
+    }
+
+    function removeMovie(idx) {
+      state.movies.splice(idx, 1);
+      save();
+      renderMovies();
+    }
+
+    function updateWeight() {
+      const val = parseFloat(document.getElementById("weightInput").value);
+      if (isNaN(val) || val < 30 || val > 200) return;
+      state.weight = val;
+      document.getElementById("weightInput").value = "";
+      save();
+      renderWeight();
+    }
+
+    function renderHeatmap(containerId, countId, evalFn) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      let doneCount = 0;
+      for (let i = 0; i < 52; i++) {
+        const status = evalFn(i); // 0 empty, 1 partial, 2 done
+        if (status === 2) doneCount++;
+        const cell = document.createElement("div");
+        cell.className = "hm-cell" + (status === 1 ? " partial" : status === 2 ? " done" : "") + (i === state.currentWeek ? " current" : "");
+        cell.title = getWeekLabel(i);
+        cell.onclick = () => setWeek(i);
+        el.appendChild(cell);
+      }
+      document.getElementById(countId).textContent = `${doneCount}/52 semanas`;
+    }
+
+    function renderMovies() {
+      const list = document.getElementById("moviesList");
+      list.innerHTML = state.movies.map((m, i) => `<span class="movie-chip">${m} <button onclick="removeMovie(${i})">×</button></span>`).join("");
+      document.getElementById("moviesBadge").textContent = `${state.movies.length} assistidos`;
+    }
+
+    function renderWeight() {
+      const w = state.weight;
+      document.getElementById("weightBadge").textContent = `${w.toFixed(1)} kg`;
+      document.getElementById("sumPesoSub").textContent = `Peso: ${w.toFixed(1)} kg → 57 kg`;
+      const lost = Math.max(0, 64 - w);
+      const pct = Math.min(100, (lost / 7) * 100);
+      document.getElementById("weightBar").style.width = `${pct}%`;
+      const left = Math.max(0, w - 57);
+      document.getElementById("weightSub").textContent = left > 0 ? `Faltam ${left.toFixed(1)} kg para a meta de 57 kg.` : `Meta de 57 kg atingida! 🎉`;
+    }
+
+    function renderSlots(containerId, badgeId, key) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      let done = 0;
+      state[key].forEach((item, i) => {
+        if (item.done) done++;
+        const row = document.createElement("div");
+        row.className = "slot-row";
+        row.innerHTML = `
+          <input type="checkbox" ${item.done ? "checked" : ""} onchange="state.${key}[${i}].done=this.checked;save();renderAll()" style="width:20px;height:20px;accent-color:var(--done);">
+          <input type="text" value="${item.title.replace(/"/g, '&quot;')}" placeholder="${key==='books'?'Livro '+(i+1):'Viagem '+(i+1)}" oninput="state.${key}[${i}].title=this.value;save()">
+        `;
+        el.appendChild(row);
+      });
+      document.getElementById(badgeId).textContent = `${done}/${state[key].length}`;
+    }
+
+    function renderGoalList(containerId, items) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      items.forEach(item => {
+        const checked = !!state.bools[item.id];
+        const note = state.notes[item.id] || "";
+        const div = document.createElement("div");
+        div.className = "goal-item";
+        div.innerHTML = `
+          <input type="checkbox" ${checked ? "checked" : ""} onchange="saveBool('${item.id}', this.checked)">
+          <div class="goal-body">
+            <div class="goal-label">${item.label}</div>
+            <input type="text" class="goal-note" value="${note.replace(/"/g, '&quot;')}" placeholder="Anotações..." oninput="saveNote('${item.id}', this.value)">
+          </div>
+        `;
+        el.appendChild(div);
+      });
+    }
+
+    function renderAll() {
+      const w = state.currentWeek;
+      document.getElementById("weekSelect").value = w;
+      document.getElementById("weekDateBadge").textContent = getWeekLabel(w);
+      document.getElementById("gymWeekLabel").textContent = getWeekLabel(w);
+      document.getElementById("sumEstudosSub").textContent = `Semana ${w + 1} selecionada`;
+
+      // Questoes
+      const qDaysEl = document.getElementById("qDays");
+      qDaysEl.innerHTML = DAYS.map((d, i) => `<div class="day-btn ${state.q[w][i]?'checked':''}" onclick="toggleDay('q', ${i})">${d}</div>`).join("");
+      document.getElementById("qBadge").textContent = `${state.q[w].filter(Boolean).length}/7 dias`;
+      renderHeatmap("qHeatmap", "qWeeksDone", idx => {
+        const c = state.q[idx].filter(Boolean).length;
+        return c >= 5 ? 2 : c > 0 ? 1 : 0;
+      });
+
+      // Duolingo
+      const duoDaysEl = document.getElementById("duoDays");
+      duoDaysEl.innerHTML = DAYS.map((d, i) => `<div class="day-btn ${state.duo[w][i]?'checked':''}" onclick="toggleDay('duo', ${i})">${d}</div>`).join("");
+      document.getElementById("duoBadge").textContent = `${state.duo[w].filter(Boolean).length}/7 dias`;
+      renderHeatmap("duoHeatmap", "duoWeeksDone", idx => {
+        const c = state.duo[idx].filter(Boolean).length;
+        return c >= 5 ? 2 : c > 0 ? 1 : 0;
+      });
+
+      // Simulados
+      const simEl = document.getElementById("simMonths");
+      let simTotal = 0;
+      simEl.innerHTML = MONTHS.map((m, idx) => {
+        const s0 = state.sim[idx][0], s1 = state.sim[idx][1];
+        if (s0) simTotal++;
+        if (s1) simTotal++;
+        return `<div class="month-box"><div class="month-name">${m}</div><div class="month-checks">
+          <div class="mini-check ${s0?'checked':''}" onclick="toggleSim(${idx},0)">1</div>
+          <div class="mini-check ${s1?'checked':''}" onclick="toggleSim(${idx},1)">2</div>
+        </div></div>`;
+      }).join("");
+      document.getElementById("simBadge").textContent = `${simTotal}/24`;
+
+      renderMovies();
+      document.getElementById("chk-pibex").checked = !!state.bools.pibex;
+      document.getElementById("note-pibex").value = state.notes.pibex || "";
+
+      // Familia
+      const encEl = document.getElementById("encMonths");
+      let encTotal = 0;
+      encEl.innerHTML = MONTHS.map((m, idx) => {
+        if (state.enc[idx]) encTotal++;
+        return `<div class="month-box"><div class="month-name">${m}</div><div class="month-checks">
+          <div class="mini-check ${state.enc[idx]?'checked':''}" onclick="toggleEnc(${idx})">✓</div>
+        </div></div>`;
+      }).join("");
+      document.getElementById("encBadge").textContent = `${encTotal}/12`;
+      renderGoalList("familiaList", FAMILIA_GOALS);
+
+      // Pessoal
+      renderWeight();
+      const gymEl = document.getElementById("gymSlots");
+      gymEl.innerHTML = ["Treino 1","Treino 2","Treino 3"].map((lbl, i) => `<div class="day-btn ${state.gym[w][i]?'checked':''}" onclick="toggleGym(${i})">${lbl}</div>`).join("");
+      document.getElementById("gymBadge").textContent = `${state.gym[w].filter(Boolean).length}/3 treinos`;
+      renderHeatmap("gymHeatmap", "gymWeeksDone", idx => {
+        const c = state.gym[idx].filter(Boolean).length;
+        return c === 3 ? 2 : c > 0 ? 1 : 0;
+      });
+
+      document.getElementById("sodaCheck").checked = state.soda[w];
+      document.getElementById("sodaBadge").textContent = state.soda[w] ? "Cumprido!" : "Não marcado";
+      renderHeatmap("sodaHeatmap", "sodaWeeksDone", idx => state.soda[idx] ? 2 : 0);
+
+      renderSlots("booksList", "booksBadge", "books");
+      renderSlots("tripsList", "tripsBadge", "trips");
+      renderGoalList("pessoalOtherList", PESSOAL_OTHER);
+
+      updateStats();
+    }
+
+    function updateStats() {
+      // Estudos: simulados (24) + pibex (1) + semanas q/52 + semanas duo/52
+      const qW = state.q.filter(wk => wk.filter(Boolean).length >= 5).length / 52;
+      const dW = state.duo.filter(wk => wk.filter(Boolean).length >= 5).length / 52;
+      const simP = state.sim.flat().filter(Boolean).length / 24;
+      const pibP = state.bools.pibex ? 1 : 0;
+      const estPct = Math.round(((qW + dW + simP + pibP) / 4) * 100);
+
+      // Familia: enc (12) + 5 bools
+      const famChecks = FAMILIA_GOALS.filter(g => state.bools[g.id]).length;
+      const famPct = Math.round(((state.enc.filter(Boolean).length + famChecks) / (12 + FAMILIA_GOALS.length)) * 100);
+
+      // Pessoal: weight + gym/52 + soda/52 + books/5 + trips/2 + 3 bools
+      const wP = Math.min(1, Math.max(0, 64 - state.weight) / 7);
+      const gP = state.gym.filter(wk => wk.filter(Boolean).length === 3).length / 52;
+      const sP = state.soda.filter(Boolean).length / 52;
+      const bP = state.books.filter(b => b.done).length / 5;
+      const tP = state.trips.filter(t => t.done).length / 2;
+      const oP = PESSOAL_OTHER.filter(g => state.bools[g.id]).length / PESSOAL_OTHER.length;
+      const pesPct = Math.round(((wP + gP + sP + bP + tP + oP) / 6) * 100);
+
+      const overall = Math.round((estPct + famPct + pesPct) / 3);
+      document.getElementById("sumEstudos").textContent = `${estPct}%`;
+      document.getElementById("sumFamilia").textContent = `${famPct}%`;
+      document.getElementById("sumPessoal").textContent = `${pesPct}%`;
+      document.getElementById("overallPct").textContent = `${overall}%`;
+      document.getElementById("overallBar").style.width = `${overall}%`;
+    }
+
+    function resetAll() {
+      if (confirm("Tem certeza que deseja zerar todos os dados salvos de 2027?")) {
+        localStorage.removeItem("metas2027_v2");
+        state = JSON.parse(JSON.stringify(defaultState));
+        renderAll();
+      }
+    }
+
+    initSelectors();
+    renderAll();
+  </script>
+</body>
+</html>
